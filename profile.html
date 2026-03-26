@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOAF Profile — Aleksander Malinow</title>
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --card: #1a1a2e;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #2d2d4e;
+      --glow: rgba(124, 58, 237, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 680px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: drift 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; animation-delay: 0s; }
+    .orb-2 { width: 300px; height: 300px; background: var(--accent2); bottom: -80px; right: -80px; animation-delay: -6s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, 60px) scale(1.1); }
+    }
+
+    /* Header badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid rgba(124, 58, 237, 0.4);
+      color: #a78bfa;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: #7c3aed;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 0 60px var(--glow), 0 20px 60px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top shimmer line */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    }
+
+    /* Avatar + name row */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px var(--glow);
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      user-select: none;
+    }
+    .avatar:hover {
+      transform: scale(1.08) rotate(5deg);
+      box-shadow: 0 0 40px var(--glow);
+    }
+    .avatar:active { transform: scale(0.95) rotate(-5deg); }
+
+    .name-block h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .name-block .nick {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+    .name-block .nick span {
+      color: var(--accent2);
+      font-family: 'Courier New', monospace;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    /* Field rows */
+    .fields { display: flex; flex-direction: column; gap: 0.85rem; }
+
+    .field {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      align-items: start;
+      gap: 0.5rem;
+    }
+
+    .field-key {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 1px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .field-key .prefix { color: var(--accent); }
+    .field-key .local  { color: #94a3b8; }
+
+    .field-value {
+      font-size: 0.95rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .field-value a {
+      color: var(--accent2);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(6,182,212,0.4);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .field-value a:hover { color: #67e8f9; border-color: #67e8f9; }
+
+    .tag {
+      display: inline-block;
+      background: rgba(6,182,212,0.1);
+      border: 1px solid rgba(6,182,212,0.3);
+      color: var(--accent2);
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* Turtle snippet */
+    .turtle-section {
+      margin-top: 2rem;
+    }
+    .turtle-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.2s, color 0.2s;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .turtle-toggle:hover { border-color: var(--accent); color: var(--text); }
+
+    .turtle-toggle .arrow {
+      transition: transform 0.3s;
+    }
+    .turtle-toggle.open .arrow { transform: rotate(180deg); }
+
+    pre.turtle {
+      display: none;
+      background: #0a0a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      margin-top: 0.75rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      color: #cdd6f4;
+    }
+    pre.turtle.visible { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    .t-prefix  { color: #89b4fa; }
+    .t-uri     { color: #a6e3a1; }
+    .t-pred    { color: #cba6f7; }
+    .t-lit     { color: #f9e2af; }
+    .t-punc    { color: #6c7086; }
+
+    /* Easter egg */
+    .egg-message {
+      display: none;
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.15));
+      border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-size: 0.88rem;
+      color: #c4b5fd;
+      animation: fadeIn 0.5s ease;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .egg-message strong { color: var(--accent2); }
+
+    /* Footer */
+    .footer {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .rdf-links { display: flex; gap: 0.5rem; }
+
+    .rdf-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .rdf-link:hover { border-color: var(--accent); color: #a78bfa; }
+
+    .powered {
+      font-size: 0.7rem;
+      color: #4a4a6a;
+    }
+    .powered a { color: #5a5a8a; text-decoration: none; }
+    .powered a:hover { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="container">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Linked Data · FOAF Profile
+    </div>
+
+    <div class="card">
+      <div class="profile-header">
+        <div class="avatar" id="avatar" title="Click me...">AM</div>
+        <div class="name-block">
+          <h1>Aleksander Malinow</h1>
+          <div class="nick">nick: <span>@amalinow</span></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="fields">
+        <div class="field">
+          <div class="field-key"><span class="prefix">foaf:</span><span class="local">title</span></div>
+          <div class="field-value"><span class="tag">Mr</span></div>
+        </div>
+        <div class="field">
+          <div class="field-key"><span class="prefix">foaf:</span><span class="local">givenname</span></div>
+          <div class="field-value">Aleksander</div>
+        </div>
+        <div class="field">
+          <div class="field-key"><span class="prefix">foaf:</span><span class="local">family_name</span></div>
+          <div class="field-value">Malinow</div>
+        </div>
+        <div class="field">
+          <div class="field-key"><span class="prefix">foaf:</span><span class="local">mbox</span></div>
+          <div class="field-value"><a href="mailto:amal@wp.pl">amal@wp.pl</a></div>
+        </div>
+        <div class="field">
+          <div class="field-key"><span class="prefix">foaf:</span><span class="local">phone</span></div>
+          <div class="field-value"><a href="tel:78291293">78291293</a></div>
+        </div>
+        <div class="field">
+          <div class="field-key"><span class="prefix">foaf:</span><span class="local">workplace</span></div>
+          <div class="field-value"><a href="https://www.credit-suisse.com" target="_blank" rel="noopener">Credit Suisse</a></div>
+        </div>
+        <div class="field">
+          <div class="field-key"><span class="prefix">foaf:</span><span class="local">school</span></div>
+          <div class="field-value"><a href="https://uni.wroc.pl" target="_blank" rel="noopener">University of Wrocław</a></div>
+        </div>
+        <div class="field">
+          <div class="field-key"><span class="prefix">ex:</span><span class="local">maidenname</span></div>
+          <div class="field-value" style="color:var(--muted);font-style:italic">Bialoglowicz</div>
+        </div>
+      </div>
+
+      <div id="eggMessage" class="egg-message">
+        You found the semantic web easter egg!<br/>
+        <strong>"The Semantic Web is not a separate Web but an extension of the current one."</strong><br/>
+        — Tim Berners-Lee
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="turtle-section">
+        <button class="turtle-toggle" id="turtleToggle" onclick="toggleTurtle()">
+          <span>&#128034; View N3 / Turtle source</span>
+          <span class="arrow">▼</span>
+        </button>
+        <pre class="turtle" id="turtlePre"><span class="t-prefix">@prefix foaf:</span> <span class="t-uri">&lt;http://xmlns.com/foaf/0.1/&gt;</span> <span class="t-punc">.</span>
+<span class="t-prefix">@prefix rdf:</span>  <span class="t-uri">&lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt;</span> <span class="t-punc">.</span>
+<span class="t-prefix">@prefix owl:</span>  <span class="t-uri">&lt;http://www.w3.org/2002/07/owl#&gt;</span> <span class="t-punc">.</span>
+
+<span class="t-uri">&lt;http://njh.me/#me&gt;</span>
+  <span class="t-punc">a</span> <span class="t-pred">foaf:Person</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:name</span>            <span class="t-lit">"Aleksander Malinow"</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:title</span>           <span class="t-lit">"Mr"</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:givenname</span>       <span class="t-lit">"Aleksander"</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:family_name</span>     <span class="t-lit">"Malinow"</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:nick</span>            <span class="t-lit">"amalinow"</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:mbox</span>            <span class="t-uri">&lt;mailto:amal@wp.pl&gt;</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:phone</span>           <span class="t-uri">&lt;tel:78291293&gt;</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:workplaceHomepage</span> <span class="t-uri">&lt;http://njh.me/credit-suisse.com&gt;</span> <span class="t-punc">;</span>
+  <span class="t-pred">foaf:schoolHomepage</span>  <span class="t-uri">&lt;http://njh.me/uni.wroc.pl&gt;</span> <span class="t-punc">.</span></pre>
+      </div>
+
+      <div class="footer">
+        <div class="rdf-links">
+          <a class="rdf-link" href="AMalinowfoaf.rdf">RDF/XML</a>
+          <a class="rdf-link" href="AMalinowfoaf.n3">N3/Turtle</a>
+        </div>
+        <div class="powered">
+          Powered by <a href="http://xmlns.com/foaf/spec/" target="_blank" rel="noopener">FOAF Ontology</a>
+          &amp; <a href="https://www.w3.org/RDF/" target="_blank" rel="noopener">RDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTurtle() {
+      const btn = document.getElementById('turtleToggle');
+      const pre = document.getElementById('turtlePre');
+      const isOpen = btn.classList.toggle('open');
+      pre.classList.toggle('visible', isOpen);
+    }
+
+    // Easter egg: click avatar 3 times
+    let clicks = 0;
+    document.getElementById('avatar').addEventListener('click', () => {
+      clicks++;
+      if (clicks === 3) {
+        document.getElementById('eggMessage').style.display = 'block';
+        // Confetti burst
+        burst();
+      }
+    });
+
+    function burst() {
+      const colors = ['#7c3aed', '#06b6d4', '#a78bfa', '#67e8f9', '#f9e2af'];
+      for (let i = 0; i < 40; i++) {
+        const el = document.createElement('div');
+        const size = 6 + Math.random() * 8;
+        el.style.cssText = `
+          position: fixed;
+          width: ${size}px; height: ${size}px;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+          left: ${Math.random() * 100}vw;
+          top: ${Math.random() * 100}vh;
+          pointer-events: none;
+          z-index: 9999;
+          opacity: 1;
+          transform: scale(0);
+          animation: confetti ${0.8 + Math.random() * 1.2}s ease-out forwards;
+          animation-delay: ${Math.random() * 0.3}s;
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }
+    }
+
+    // Inject confetti keyframes once
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes confetti {
+        0%   { transform: scale(0) rotate(0deg);   opacity: 1; }
+        60%  { transform: scale(1) rotate(360deg); opacity: 1; }
+        100% { transform: scale(1) translateY(40px) rotate(720deg); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
