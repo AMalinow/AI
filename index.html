@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>German Flashcards</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>German Flashcards</h1>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <!-- Category picker -->
+  <main id="home" class="screen">
+    <p class="intro">Pick a set. Hear the English word, recall the German, then swipe
+      <strong>right if you know it</strong>, <strong>left if you don't</strong>.</p>
+    <div class="category-grid" id="categoryGrid"></div>
+    <button class="reset-btn" id="resetAll">Reset all progress</button>
+  </main>
+
+  <!-- Study screen -->
+  <main id="study" class="screen hidden">
+    <div class="study-head">
+      <button class="link-btn" id="backBtn">&larr; Sets</button>
+      <span id="setName" class="set-name"></span>
+      <button class="link-btn" id="replayBtn" title="Hear it again">&#128266;</button>
+    </div>
+
+    <div class="card-area" id="cardArea">
+      <div class="card" id="card">
+        <span class="card-tag" id="cardTag"></span>
+        <div class="translation" id="translation"></div>
+        <div class="divider"></div>
+        <div class="english" id="english"></div>
+        <button class="speak-de" id="speakDe">Hear German</button>
+        <div class="swipe-hint left" id="hintLeft">Don't know</div>
+        <div class="swipe-hint right" id="hintRight">Know it</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="act dont-know" id="dontKnowBtn">&larr; Don't know</button>
+      <button class="act know" id="knowBtn">Know it &rarr;</button>
+    </div>
+    <p class="progress-line" id="progressLine"></p>
+  </main>
+
+  <!-- Done screen -->
+  <main id="done" class="screen hidden">
+    <div class="done-card">
+      <h2>Set mastered!</h2>
+      <p id="doneText"></p>
+      <button class="primary" id="doneBack">Back to sets</button>
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
