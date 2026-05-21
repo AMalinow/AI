@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>German Flashcards</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1226;
+  --panel: #1a1f3d;
+  --card: #ffffff;
+  --ink: #11142b;
+  --muted: #8b90b5;
+  --accent: #6c63ff;
+  --know: #2ecc71;
+  --dont: #ff5d6c;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: radial-gradient(1200px 600px at 50% -10%, #25305e 0%, var(--bg) 60%);
+  color: #eef0ff;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+.topbar {
+  padding: 16px 20px 8px;
+  text-align: center;
+}
+.topbar h1 { font-size: 20px; letter-spacing: .5px; }
+.stats { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.screen {
+  flex: 1;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 18px 28px;
+  display: flex;
+  flex-direction: column;
+}
+.hidden { display: none !important; }
+
+.intro {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 6px 4px 18px;
+}
+.intro strong { color: #eef0ff; }
+
+/* Category grid */
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cat-tile {
+  background: var(--panel);
+  border: 1px solid #2a3162;
+  border-radius: 16px;
+  padding: 16px 14px;
+  text-align: left;
+  color: #eef0ff;
+  cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.cat-tile:active { transform: scale(.97); }
+.cat-tile:hover { border-color: var(--accent); }
+.cat-tile .ct-name { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.cat-tile .ct-bar {
+  height: 6px; border-radius: 6px; background: #2a3162; overflow: hidden;
+}
+.cat-tile .ct-fill { height: 100%; background: var(--know); width: 0; transition: width .3s; }
+.cat-tile .ct-meta { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+.reset-btn {
+  margin: 22px auto 0;
+  background: transparent;
+  border: 1px solid #3a3f6b;
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.reset-btn:hover { color: var(--dont); border-color: var(--dont); }
+
+/* Study head */
+.study-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.link-btn {
+  background: none; border: none; color: var(--muted);
+  font-size: 15px; cursor: pointer; padding: 6px;
+}
+.link-btn:hover { color: #eef0ff; }
+.set-name { font-size: 13px; color: var(--muted); }
+
+/* Card */
+.card-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 320px;
+}
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  min-height: 300px;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  will-change: transform;
+}
+.card:active { cursor: grabbing; }
+
+.card-tag {
+  position: absolute; top: 14px; left: 0; right: 0;
+  font-size: 11px; letter-spacing: .6px; text-transform: uppercase;
+  color: var(--muted);
+}
+.translation {
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.divider {
+  width: 48px; height: 3px; border-radius: 3px;
+  background: #e3e5f5; margin: 18px 0;
+}
+.english {
+  font-size: 19px;
+  color: #5a5f80;
+}
+.speak-de {
+  margin-top: 18px;
+  background: #eef0ff;
+  border: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.swipe-hint {
+  position: absolute;
+  top: 18px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 3px solid;
+  opacity: 0;
+  transition: opacity .08s;
+}
+.swipe-hint.left  { right: 18px; color: var(--dont); border-color: var(--dont); transform: rotate(12deg); }
+.swipe-hint.right { left: 18px;  color: var(--know); border-color: var(--know); transform: rotate(-12deg); }
+
+/* Actions */
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+}
+.act {
+  flex: 1;
+  padding: 16px;
+  border-radius: 16px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+}
+.act.dont-know { background: var(--dont); }
+.act.know { background: var(--know); }
+.act:active { filter: brightness(.92); }
+
+.progress-line {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+/* Done */
+.done-card {
+  margin: auto;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid #2a3162;
+  border-radius: 20px;
+  padding: 32px 24px;
+}
+.done-card h2 { margin-bottom: 12px; }
+.done-card p { color: var(--muted); margin-bottom: 20px; }
+.primary {
+  background: var(--accent); color: #fff; border: none;
+  padding: 12px 22px; border-radius: 12px; font-size: 15px; cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>German Flashcards</h1>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <!-- Category picker -->
+  <main id="home" class="screen">
+    <p class="intro">Pick a set. Hear the English word, recall the German, then swipe
+      <strong>right if you know it</strong>, <strong>left if you don't</strong>.</p>
+    <div class="category-grid" id="categoryGrid"></div>
+    <button class="reset-btn" id="resetAll">Reset all progress</button>
+  </main>
+
+  <!-- Study screen -->
+  <main id="study" class="screen hidden">
+    <div class="study-head">
+      <button class="link-btn" id="backBtn">&larr; Sets</button>
+      <span id="setName" class="set-name"></span>
+      <button class="link-btn" id="replayBtn" title="Hear it again">&#128266;</button>
+    </div>
+
+    <div class="card-area" id="cardArea">
+      <div class="card" id="card">
+        <span class="card-tag" id="cardTag"></span>
+        <div class="translation" id="translation"></div>
+        <div class="divider"></div>
+        <div class="english" id="english"></div>
+        <button class="speak-de" id="speakDe">Hear German</button>
+        <div class="swipe-hint left" id="hintLeft">Don't know</div>
+        <div class="swipe-hint right" id="hintRight">Know it</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="act dont-know" id="dontKnowBtn">&larr; Don't know</button>
+      <button class="act know" id="knowBtn">Know it &rarr;</button>
+    </div>
+    <p class="progress-line" id="progressLine"></p>
+  </main>
+
+  <!-- Done screen -->
+  <main id="done" class="screen hidden">
+    <div class="done-card">
+      <h2>Set mastered!</h2>
+      <p id="doneText"></p>
+      <button class="primary" id="doneBack">Back to sets</button>
+    </div>
+  </main>
+
+  <script>
+// 500 common German words, 10 categories x 50 words each.
+// Each card: { en: English, de: German (nouns include article der/die/das) }
+// Translations are curated; nouns shown with their gender article.
+
+const CATEGORIES = [
+  {
+    name: "People & Family",
+    words: [
+      { en: "man", de: "der Mann" },
+      { en: "woman", de: "die Frau" },
+      { en: "child", de: "das Kind" },
+      { en: "boy", de: "der Junge" },
+      { en: "girl", de: "das Mädchen" },
+      { en: "father", de: "der Vater" },
+      { en: "mother", de: "die Mutter" },
+      { en: "parents", de: "die Eltern" },
+      { en: "son", de: "der Sohn" },
+      { en: "daughter", de: "die Tochter" },
+      { en: "brother", de: "der Bruder" },
+      { en: "sister", de: "die Schwester" },
+      { en: "grandfather", de: "der Großvater" },
+      { en: "grandmother", de: "die Großmutter" },
+      { en: "grandparents", de: "die Großeltern" },
+      { en: "uncle", de: "der Onkel" },
+      { en: "aunt", de: "die Tante" },
+      { en: "cousin (male)", de: "der Cousin" },
+      { en: "cousin (female)", de: "die Cousine" },
+      { en: "husband", de: "der Ehemann" },
+      { en: "wife", de: "die Ehefrau" },
+      { en: "family", de: "die Familie" },
+      { en: "friend (male)", de: "der Freund" },
+      { en: "friend (female)", de: "die Freundin" },
+      { en: "baby", de: "das Baby" },
+      { en: "person", de: "die Person" },
+      { en: "people (folks)", de: "die Leute" },
+      { en: "name", de: "der Name" },
+      { en: "neighbor", de: "der Nachbar" },
+      { en: "colleague", de: "der Kollege" },
+      { en: "teacher (male)", de: "der Lehrer" },
+      { en: "teacher (female)", de: "die Lehrerin" },
+      { en: "student (male)", de: "der Student" },
+      { en: "student (female)", de: "die Studentin" },
+      { en: "boss", de: "der Chef" },
+      { en: "doctor", de: "der Arzt" },
+      { en: "nurse", de: "die Krankenschwester" },
+      { en: "human being", de: "der Mensch" },
+      { en: "guest", de: "der Gast" },
+      { en: "king", de: "der König" },
+      { en: "queen", de: "die Königin" },
+      { en: "group", de: "die Gruppe" },
+      { en: "partner", de: "der Partner" },
+      { en: "twin", de: "der Zwilling" },
+      { en: "relative", de: "der Verwandte" },
+      { en: "adult", de: "der Erwachsene" },
+      { en: "youth (young person)", de: "der Jugendliche" },
+      { en: "widow", de: "die Witwe" },
+      { en: "generation", de: "die Generation" },
+      { en: "couple", de: "das Paar" }
+    ]
+  },
+  {
+    name: "Food & Drink",
+    words: [
+      { en: "bread", de: "das Brot" },
+      { en: "butter", de: "die Butter" },
+      { en: "cheese", de: "der Käse" },
+      { en: "egg", de: "das Ei" },
+      { en: "milk", de: "die Milch" },
+      { en: "water", de: "das Wasser" },
+      { en: "coffee", de: "der Kaffee" },
+      { en: "tea", de: "der Tee" },
+      { en: "beer", de: "das Bier" },
+      { en: "wine", de: "der Wein" },
+      { en: "juice", de: "der Saft" },
+      { en: "sugar", de: "der Zucker" },
+      { en: "salt", de: "das Salz" },
+      { en: "pepper", de: "der Pfeffer" },
+      { en: "meat", de: "das Fleisch" },
+      { en: "fish (food)", de: "der Fisch" },
+      { en: "chicken (dish)", de: "das Hähnchen" },
+      { en: "fruit", de: "das Obst" },
+      { en: "vegetable", de: "das Gemüse" },
+      { en: "apple", de: "der Apfel" },
+      { en: "banana", de: "die Banane" },
+      { en: "orange (fruit)", de: "die Orange" },
+      { en: "potato", de: "die Kartoffel" },
+      { en: "tomato", de: "die Tomate" },
+      { en: "onion", de: "die Zwiebel" },
+      { en: "rice", de: "der Reis" },
+      { en: "noodle", de: "die Nudel" },
+      { en: "soup", de: "die Suppe" },
+      { en: "salad", de: "der Salat" },
+      { en: "cake", de: "der Kuchen" },
+      { en: "chocolate", de: "die Schokolade" },
+      { en: "ice cream", de: "das Speiseeis" },
+      { en: "breakfast", de: "das Frühstück" },
+      { en: "lunch", de: "das Mittagessen" },
+      { en: "dinner", de: "das Abendessen" },
+      { en: "meal", de: "die Mahlzeit" },
+      { en: "plate", de: "der Teller" },
+      { en: "glass", de: "das Glas" },
+      { en: "cup", de: "die Tasse" },
+      { en: "fork", de: "die Gabel" },
+      { en: "knife", de: "das Messer" },
+      { en: "spoon", de: "der Löffel" },
+      { en: "bottle", de: "die Flasche" },
+      { en: "restaurant", de: "das Restaurant" },
+      { en: "menu", de: "die Speisekarte" },
+      { en: "hunger", de: "der Hunger" },
+      { en: "thirst", de: "der Durst" },
+      { en: "flour", de: "das Mehl" },
+      { en: "honey", de: "der Honig" },
+      { en: "sausage", de: "die Wurst" }
+    ]
+  },
+  {
+    name: "Animals",
+    words: [
+      { en: "dog", de: "der Hund" },
+      { en: "cat", de: "die Katze" },
+      { en: "bird", de: "der Vogel" },
+      { en: "fish (animal)", de: "der Fisch" },
+      { en: "horse", de: "das Pferd" },
+      { en: "cow", de: "die Kuh" },
+      { en: "pig", de: "das Schwein" },
+      { en: "sheep", de: "das Schaf" },
+      { en: "goat", de: "die Ziege" },
+      { en: "hen", de: "das Huhn" },
+      { en: "duck", de: "die Ente" },
+      { en: "rabbit", de: "das Kaninchen" },
+      { en: "mouse", de: "die Maus" },
+      { en: "rat", de: "die Ratte" },
+      { en: "lion", de: "der Löwe" },
+      { en: "tiger", de: "der Tiger" },
+      { en: "bear", de: "der Bär" },
+      { en: "wolf", de: "der Wolf" },
+      { en: "fox", de: "der Fuchs" },
+      { en: "deer", de: "das Reh" },
+      { en: "elephant", de: "der Elefant" },
+      { en: "monkey", de: "der Affe" },
+      { en: "snake", de: "die Schlange" },
+      { en: "frog", de: "der Frosch" },
+      { en: "fly (insect)", de: "die Fliege" },
+      { en: "bee", de: "die Biene" },
+      { en: "ant", de: "die Ameise" },
+      { en: "spider", de: "die Spinne" },
+      { en: "butterfly", de: "der Schmetterling" },
+      { en: "insect", de: "das Insekt" },
+      { en: "animal", de: "das Tier" },
+      { en: "pet", de: "das Haustier" },
+      { en: "tail", de: "der Schwanz" },
+      { en: "wing", de: "der Flügel" },
+      { en: "feather", de: "die Feder" },
+      { en: "fur", de: "das Fell" },
+      { en: "paw", de: "die Pfote" },
+      { en: "nest", de: "das Nest" },
+      { en: "cage", de: "der Käfig" },
+      { en: "zoo", de: "der Zoo" },
+      { en: "shark", de: "der Hai" },
+      { en: "dolphin", de: "der Delfin" },
+      { en: "whale", de: "der Wal" },
+      { en: "turtle", de: "die Schildkröte" },
+      { en: "owl", de: "die Eule" },
+      { en: "eagle", de: "der Adler" },
+      { en: "rooster", de: "der Hahn" },
+      { en: "worm", de: "der Wurm" },
+      { en: "squirrel", de: "das Eichhörnchen" },
+      { en: "hedgehog", de: "der Igel" }
+    ]
+  },
+  {
+    name: "Home & Household",
+    words: [
+      { en: "house", de: "das Haus" },
+      { en: "apartment", de: "die Wohnung" },
+      { en: "room", de: "das Zimmer" },
+      { en: "kitchen", de: "die Küche" },
+      { en: "bedroom", de: "das Schlafzimmer" },
+      { en: "living room", de: "das Wohnzimmer" },
+      { en: "bathroom", de: "das Badezimmer" },
+      { en: "door", de: "die Tür" },
+      { en: "window", de: "das Fenster" },
+      { en: "wall", de: "die Wand" },
+      { en: "floor", de: "der Fußboden" },
+      { en: "ceiling", de: "die Decke" },
+      { en: "roof", de: "das Dach" },
+      { en: "stairs", de: "die Treppe" },
+      { en: "table", de: "der Tisch" },
+      { en: "chair", de: "der Stuhl" },
+      { en: "bed", de: "das Bett" },
+      { en: "sofa", de: "das Sofa" },
+      { en: "lamp", de: "die Lampe" },
+      { en: "shelf", de: "das Regal" },
+      { en: "cupboard", de: "der Schrank" },
+      { en: "mirror", de: "der Spiegel" },
+      { en: "carpet", de: "der Teppich" },
+      { en: "curtain", de: "der Vorhang" },
+      { en: "key", de: "der Schlüssel" },
+      { en: "clock", de: "die Uhr" },
+      { en: "television", de: "der Fernseher" },
+      { en: "refrigerator", de: "der Kühlschrank" },
+      { en: "stove", de: "der Herd" },
+      { en: "oven", de: "der Backofen" },
+      { en: "sink", de: "das Waschbecken" },
+      { en: "toilet", de: "die Toilette" },
+      { en: "shower", de: "die Dusche" },
+      { en: "garden", de: "der Garten" },
+      { en: "garage", de: "die Garage" },
+      { en: "basement", de: "der Keller" },
+      { en: "balcony", de: "der Balkon" },
+      { en: "wardrobe", de: "der Kleiderschrank" },
+      { en: "pillow", de: "das Kissen" },
+      { en: "blanket", de: "die Bettdecke" },
+      { en: "towel", de: "das Handtuch" },
+      { en: "soap", de: "die Seife" },
+      { en: "broom", de: "der Besen" },
+      { en: "trash", de: "der Müll" },
+      { en: "garbage can", de: "der Mülleimer" },
+      { en: "candle", de: "die Kerze" },
+      { en: "picture", de: "das Bild" },
+      { en: "vase", de: "die Vase" },
+      { en: "drawer", de: "die Schublade" },
+      { en: "light", de: "das Licht" }
+    ]
+  },
+  {
+    name: "Body & Health",
+    words: [
+      { en: "body", de: "der Körper" },
+      { en: "head", de: "der Kopf" },
+      { en: "hair", de: "das Haar" },
+      { en: "face", de: "das Gesicht" },
+      { en: "eye", de: "das Auge" },
+      { en: "ear", de: "das Ohr" },
+      { en: "nose", de: "die Nase" },
+      { en: "mouth", de: "der Mund" },
+      { en: "tooth", de: "der Zahn" },
+      { en: "tongue", de: "die Zunge" },
+      { en: "lip", de: "die Lippe" },
+      { en: "neck", de: "der Hals" },
+      { en: "shoulder", de: "die Schulter" },
+      { en: "arm", de: "der Arm" },
+      { en: "hand", de: "die Hand" },
+      { en: "finger", de: "der Finger" },
+      { en: "leg", de: "das Bein" },
+      { en: "foot", de: "der Fuß" },
+      { en: "knee", de: "das Knie" },
+      { en: "toe", de: "der Zeh" },
+      { en: "back", de: "der Rücken" },
+      { en: "chest", de: "die Brust" },
+      { en: "belly", de: "der Bauch" },
+      { en: "heart", de: "das Herz" },
+      { en: "blood", de: "das Blut" },
+      { en: "bone", de: "der Knochen" },
+      { en: "skin", de: "die Haut" },
+      { en: "brain", de: "das Gehirn" },
+      { en: "lung", de: "die Lunge" },
+      { en: "muscle", de: "der Muskel" },
+      { en: "health", de: "die Gesundheit" },
+      { en: "illness", de: "die Krankheit" },
+      { en: "pain", de: "der Schmerz" },
+      { en: "fever", de: "das Fieber" },
+      { en: "cough", de: "der Husten" },
+      { en: "cold (illness)", de: "die Erkältung" },
+      { en: "wound", de: "die Wunde" },
+      { en: "medicine", de: "das Medikament" },
+      { en: "pill", de: "die Tablette" },
+      { en: "dentist", de: "der Zahnarzt" },
+      { en: "hospital", de: "das Krankenhaus" },
+      { en: "pharmacy", de: "die Apotheke" },
+      { en: "patient", de: "der Patient" },
+      { en: "bandage", de: "das Pflaster" },
+      { en: "injury", de: "die Verletzung" },
+      { en: "breath", de: "der Atem" },
+      { en: "sleep", de: "der Schlaf" },
+      { en: "voice", de: "die Stimme" },
+      { en: "fingernail", de: "der Fingernagel" },
+      { en: "throat", de: "der Rachen" }
+    ]
+  },
+  {
+    name: "Time, Days & Numbers",
+    words: [
+      { en: "time", de: "die Zeit" },
+      { en: "hour", de: "die Stunde" },
+      { en: "minute", de: "die Minute" },
+      { en: "second", de: "die Sekunde" },
+      { en: "day", de: "der Tag" },
+      { en: "week", de: "die Woche" },
+      { en: "month", de: "der Monat" },
+      { en: "year", de: "das Jahr" },
+      { en: "today", de: "heute" },
+      { en: "tomorrow", de: "morgen" },
+      { en: "yesterday", de: "gestern" },
+      { en: "morning", de: "der Morgen" },
+      { en: "noon", de: "der Mittag" },
+      { en: "evening", de: "der Abend" },
+      { en: "night", de: "die Nacht" },
+      { en: "Monday", de: "der Montag" },
+      { en: "Tuesday", de: "der Dienstag" },
+      { en: "Wednesday", de: "der Mittwoch" },
+      { en: "Thursday", de: "der Donnerstag" },
+      { en: "Friday", de: "der Freitag" },
+      { en: "Saturday", de: "der Samstag" },
+      { en: "Sunday", de: "der Sonntag" },
+      { en: "spring", de: "der Frühling" },
+      { en: "summer", de: "der Sommer" },
+      { en: "autumn", de: "der Herbst" },
+      { en: "winter", de: "der Winter" },
+      { en: "one", de: "eins" },
+      { en: "two", de: "zwei" },
+      { en: "three", de: "drei" },
+      { en: "four", de: "vier" },
+      { en: "five", de: "fünf" },
+      { en: "six", de: "sechs" },
+      { en: "seven", de: "sieben" },
+      { en: "eight", de: "acht" },
+      { en: "nine", de: "neun" },
+      { en: "ten", de: "zehn" },
+      { en: "twenty", de: "zwanzig" },
+      { en: "hundred", de: "hundert" },
+      { en: "thousand", de: "tausend" },
+      { en: "first", de: "erste" },
+      { en: "last", de: "letzte" },
+      { en: "early", de: "früh" },
+      { en: "late", de: "spät" },
+      { en: "now", de: "jetzt" },
+      { en: "always", de: "immer" },
+      { en: "never", de: "nie" },
+      { en: "often", de: "oft" },
+      { en: "sometimes", de: "manchmal" },
+      { en: "calendar", de: "der Kalender" },
+      { en: "birthday", de: "der Geburtstag" }
+    ]
+  },
+  {
+    name: "Travel, Transport & Places",
+    words: [
+      { en: "car", de: "das Auto" },
+      { en: "bus", de: "der Bus" },
+      { en: "train", de: "der Zug" },
+      { en: "airplane", de: "das Flugzeug" },
+      { en: "bicycle", de: "das Fahrrad" },
+      { en: "motorcycle", de: "das Motorrad" },
+      { en: "ship", de: "das Schiff" },
+      { en: "boat", de: "das Boot" },
+      { en: "taxi", de: "das Taxi" },
+      { en: "truck", de: "der Lastwagen" },
+      { en: "street", de: "die Straße" },
+      { en: "path", de: "der Weg" },
+      { en: "highway", de: "die Autobahn" },
+      { en: "bridge", de: "die Brücke" },
+      { en: "train station", de: "der Bahnhof" },
+      { en: "airport", de: "der Flughafen" },
+      { en: "ticket", de: "die Fahrkarte" },
+      { en: "journey", de: "die Reise" },
+      { en: "vacation", de: "der Urlaub" },
+      { en: "hotel", de: "das Hotel" },
+      { en: "city", de: "die Stadt" },
+      { en: "village", de: "das Dorf" },
+      { en: "country", de: "das Land" },
+      { en: "world", de: "die Welt" },
+      { en: "map", de: "die Karte" },
+      { en: "border", de: "die Grenze" },
+      { en: "suitcase", de: "der Koffer" },
+      { en: "passport", de: "der Reisepass" },
+      { en: "luggage", de: "das Gepäck" },
+      { en: "driver", de: "der Fahrer" },
+      { en: "wheel", de: "das Rad" },
+      { en: "engine", de: "der Motor" },
+      { en: "fuel", de: "der Kraftstoff" },
+      { en: "parking lot", de: "der Parkplatz" },
+      { en: "traffic", de: "der Verkehr" },
+      { en: "corner", de: "die Ecke" },
+      { en: "square (plaza)", de: "der Platz" },
+      { en: "church", de: "die Kirche" },
+      { en: "school", de: "die Schule" },
+      { en: "museum", de: "das Museum" },
+      { en: "market", de: "der Markt" },
+      { en: "shop", de: "das Geschäft" },
+      { en: "bank", de: "die Bank" },
+      { en: "office", de: "das Büro" },
+      { en: "factory", de: "die Fabrik" },
+      { en: "library", de: "die Bibliothek" },
+      { en: "park", de: "der Park" },
+      { en: "beach", de: "der Strand" },
+      { en: "harbor", de: "der Hafen" },
+      { en: "direction", de: "die Richtung" }
+    ]
+  },
+  {
+    name: "Nature & Weather",
+    words: [
+      { en: "nature", de: "die Natur" },
+      { en: "sun", de: "die Sonne" },
+      { en: "moon", de: "der Mond" },
+      { en: "star", de: "der Stern" },
+      { en: "sky", de: "der Himmel" },
+      { en: "cloud", de: "die Wolke" },
+      { en: "rain", de: "der Regen" },
+      { en: "snow", de: "der Schnee" },
+      { en: "wind", de: "der Wind" },
+      { en: "storm", de: "der Sturm" },
+      { en: "weather", de: "das Wetter" },
+      { en: "fog", de: "der Nebel" },
+      { en: "ice", de: "das Eis" },
+      { en: "fire", de: "das Feuer" },
+      { en: "lightning", de: "der Blitz" },
+      { en: "tree", de: "der Baum" },
+      { en: "flower", de: "die Blume" },
+      { en: "grass", de: "das Gras" },
+      { en: "leaf", de: "das Blatt" },
+      { en: "forest", de: "der Wald" },
+      { en: "mountain", de: "der Berg" },
+      { en: "hill", de: "der Hügel" },
+      { en: "river", de: "der Fluss" },
+      { en: "lake", de: "der See" },
+      { en: "sea", de: "das Meer" },
+      { en: "ocean", de: "der Ozean" },
+      { en: "island", de: "die Insel" },
+      { en: "field", de: "das Feld" },
+      { en: "stone", de: "der Stein" },
+      { en: "rock", de: "der Felsen" },
+      { en: "sand", de: "der Sand" },
+      { en: "earth", de: "die Erde" },
+      { en: "ground", de: "der Boden" },
+      { en: "air", de: "die Luft" },
+      { en: "plant", de: "die Pflanze" },
+      { en: "root", de: "die Wurzel" },
+      { en: "branch", de: "der Ast" },
+      { en: "seed", de: "der Samen" },
+      { en: "wood", de: "das Holz" },
+      { en: "coast", de: "die Küste" },
+      { en: "valley", de: "das Tal" },
+      { en: "desert", de: "die Wüste" },
+      { en: "wave", de: "die Welle" },
+      { en: "cave", de: "die Höhle" },
+      { en: "climate", de: "das Klima" },
+      { en: "thunder", de: "der Donner" },
+      { en: "rainbow", de: "der Regenbogen" },
+      { en: "shadow", de: "der Schatten" },
+      { en: "heat", de: "die Hitze" },
+      { en: "the cold", de: "die Kälte" }
+    ]
+  },
+  {
+    name: "Common Verbs",
+    words: [
+      { en: "to be", de: "sein" },
+      { en: "to have", de: "haben" },
+      { en: "to do / make", de: "machen" },
+      { en: "to go", de: "gehen" },
+      { en: "to come", de: "kommen" },
+      { en: "to see", de: "sehen" },
+      { en: "to give", de: "geben" },
+      { en: "to take", de: "nehmen" },
+      { en: "to find", de: "finden" },
+      { en: "to think", de: "denken" },
+      { en: "to know (a fact)", de: "wissen" },
+      { en: "to know (a person)", de: "kennen" },
+      { en: "to want", de: "wollen" },
+      { en: "to be able to", de: "können" },
+      { en: "to have to", de: "müssen" },
+      { en: "to say", de: "sagen" },
+      { en: "to speak", de: "sprechen" },
+      { en: "to ask", de: "fragen" },
+      { en: "to answer", de: "antworten" },
+      { en: "to eat", de: "essen" },
+      { en: "to drink", de: "trinken" },
+      { en: "to sleep", de: "schlafen" },
+      { en: "to work", de: "arbeiten" },
+      { en: "to play", de: "spielen" },
+      { en: "to read", de: "lesen" },
+      { en: "to write", de: "schreiben" },
+      { en: "to learn", de: "lernen" },
+      { en: "to understand", de: "verstehen" },
+      { en: "to buy", de: "kaufen" },
+      { en: "to sell", de: "verkaufen" },
+      { en: "to pay", de: "bezahlen" },
+      { en: "to drive", de: "fahren" },
+      { en: "to run", de: "laufen" },
+      { en: "to take a walk", de: "spazieren" },
+      { en: "to fly", de: "fliegen" },
+      { en: "to swim", de: "schwimmen" },
+      { en: "to sing", de: "singen" },
+      { en: "to dance", de: "tanzen" },
+      { en: "to laugh", de: "lachen" },
+      { en: "to cry", de: "weinen" },
+      { en: "to love", de: "lieben" },
+      { en: "to help", de: "helfen" },
+      { en: "to open", de: "öffnen" },
+      { en: "to close", de: "schließen" },
+      { en: "to begin", de: "beginnen" },
+      { en: "to end", de: "beenden" },
+      { en: "to live", de: "leben" },
+      { en: "to die", de: "sterben" },
+      { en: "to wait", de: "warten" },
+      { en: "to bring", de: "bringen" }
+    ]
+  },
+  {
+    name: "Adjectives & Feelings",
+    words: [
+      { en: "good", de: "gut" },
+      { en: "bad", de: "schlecht" },
+      { en: "big", de: "groß" },
+      { en: "small", de: "klein" },
+      { en: "long", de: "lang" },
+      { en: "short", de: "kurz" },
+      { en: "high", de: "hoch" },
+      { en: "low", de: "niedrig" },
+      { en: "new", de: "neu" },
+      { en: "old", de: "alt" },
+      { en: "young", de: "jung" },
+      { en: "fast", de: "schnell" },
+      { en: "slow", de: "langsam" },
+      { en: "hot", de: "heiß" },
+      { en: "cold", de: "kalt" },
+      { en: "warm", de: "warm" },
+      { en: "beautiful", de: "schön" },
+      { en: "ugly", de: "hässlich" },
+      { en: "strong", de: "stark" },
+      { en: "weak", de: "schwach" },
+      { en: "happy", de: "glücklich" },
+      { en: "sad", de: "traurig" },
+      { en: "angry", de: "wütend" },
+      { en: "tired", de: "müde" },
+      { en: "hungry", de: "hungrig" },
+      { en: "thirsty", de: "durstig" },
+      { en: "rich", de: "reich" },
+      { en: "poor", de: "arm" },
+      { en: "easy", de: "einfach" },
+      { en: "difficult", de: "schwierig" },
+      { en: "important", de: "wichtig" },
+      { en: "expensive", de: "teuer" },
+      { en: "cheap", de: "billig" },
+      { en: "clean", de: "sauber" },
+      { en: "dirty", de: "schmutzig" },
+      { en: "full", de: "voll" },
+      { en: "empty", de: "leer" },
+      { en: "correct", de: "richtig" },
+      { en: "wrong", de: "falsch" },
+      { en: "bright", de: "hell" },
+      { en: "dark", de: "dunkel" },
+      { en: "heavy", de: "schwer" },
+      { en: "soft", de: "weich" },
+      { en: "hard", de: "hart" },
+      { en: "quiet", de: "leise" },
+      { en: "loud", de: "laut" },
+      { en: "friendly", de: "freundlich" },
+      { en: "dangerous", de: "gefährlich" },
+      { en: "free", de: "frei" },
+      { en: "busy", de: "beschäftigt" }
+    ]
+  }
+];
+
+// Flatten into a single deck with stable ids.
+const DECK = [];
+CATEGORIES.forEach((cat, ci) => {
+  cat.words.forEach((w, wi) => {
+    DECK.push({ id: `${ci}-${wi}`, en: w.en, de: w.de, category: cat.name });
+  });
+});
+
+</script>
+  <script>
+/* German Flashcards — study logic, swipe gestures, speech. */
+
+const STORE_KEY = "germanFlashcardsProgress.v1";
+
+// progress[id] = { status: 'new'|'unknown'|'learning'|'mastered', remaining: n }
+let progress = loadProgress();
+
+let currentSet = null;   // category name, or "__ALL__"
+let queue = [];          // ordered list of card ids to study
+let activeCard = null;   // current card object
+let lastShownId = null;
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch {}
+}
+function stateOf(id) {
+  return progress[id] || { status: "new", remaining: 0 };
+}
+
+/* ---------- Speech ---------- */
+function speak(text, lang) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = 0.95;
+    // Prefer a matching-language voice if available.
+    const voices = window.speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+    if (match) u.voice = match;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+// Strip the leading article so the English prompt reads naturally.
+function speakEnglish(card) {
+  const text = card.en.replace(/\s*\(.*?\)\s*/g, "").trim();
+  speak(text, "en-US");
+}
+function speakGerman(card) {
+  speak(card.de, "de-DE");
+}
+
+/* ---------- Set / queue building ---------- */
+function cardsInSet(setName) {
+  if (setName === "__ALL__") return DECK;
+  return DECK.filter(c => c.category === setName);
+}
+
+// Priority: unknown (rejected) first, then new, then learning. Mastered excluded.
+function buildQueue(setName) {
+  const cards = cardsInSet(setName);
+  const prio = { unknown: 0, new: 1, learning: 2 };
+  const pending = cards
+    .map(c => ({ c, st: stateOf(c.id) }))
+    .filter(x => x.st.status !== "mastered")
+    .sort((a, b) => prio[a.st.status] - prio[b.st.status]);
+  return pending.map(x => x.c.id);
+}
+
+function setStats(setName) {
+  const cards = cardsInSet(setName);
+  let mastered = 0, learning = 0, unknown = 0;
+  cards.forEach(c => {
+    const s = stateOf(c.id).status;
+    if (s === "mastered") mastered++;
+    else if (s === "learning") learning++;
+    else if (s === "unknown") unknown++;
+  });
+  return { total: cards.length, mastered, learning, unknown };
+}
+
+/* ---------- Rendering ---------- */
+const el = id => document.getElementById(id);
+
+function showScreen(name) {
+  ["home", "study", "done"].forEach(s => el(s).classList.toggle("hidden", s !== name));
+}
+
+function renderHome() {
+  const grid = el("categoryGrid");
+  grid.innerHTML = "";
+
+  const allBtn = makeTile("All 500 words", setStats("__ALL__"), "__ALL__");
+  grid.appendChild(allBtn);
+
+  CATEGORIES.forEach(cat => {
+    grid.appendChild(makeTile(cat.name, setStats(cat.name), cat.name));
+  });
+
+  const g = setStats("__ALL__");
+  el("stats").textContent = `${g.mastered}/${g.total} mastered`;
+}
+
+function makeTile(label, st, setName) {
+  const tile = document.createElement("button");
+  tile.className = "cat-tile";
+  const pct = st.total ? Math.round((st.mastered / st.total) * 100) : 0;
+  tile.innerHTML = `
+    <div class="ct-name">${label}</div>
+    <div class="ct-bar"><div class="ct-fill" style="width:${pct}%"></div></div>
+    <div class="ct-meta">${st.mastered}/${st.total} mastered${st.unknown ? ` &middot; ${st.unknown} to review` : ""}</div>`;
+  tile.addEventListener("click", () => startSet(setName));
+  return tile;
+}
+
+function startSet(setName) {
+  currentSet = setName;
+  queue = buildQueue(setName);
+  lastShownId = null;
+  el("setName").textContent = setName === "__ALL__" ? "All 500 words" : setName;
+  if (queue.length === 0) { showDone(); return; }
+  showScreen("study");
+  nextCard();
+}
+
+function nextCard() {
+  if (queue.length === 0) { showDone(); return; }
+
+  // Avoid showing the same card twice in a row when alternatives exist.
+  let idx = 0;
+  if (queue.length > 1 && queue[0] === lastShownId) idx = 1;
+  const id = queue.splice(idx, 1)[0];
+
+  activeCard = DECK.find(c => c.id === id);
+  lastShownId = id;
+  renderCard(activeCard);
+}
+
+function renderCard(card) {
+  el("cardTag").textContent = currentSet === "__ALL__" ? card.category : "";
+  el("translation").textContent = card.de;
+  el("english").textContent = card.en;
+  resetCardTransform();
+  updateProgressLine();
+  // Auto-read the English word.
+  speakEnglish(card);
+}
+
+function updateProgressLine() {
+  const st = setStats(currentSet);
+  const remaining = st.total - st.mastered;
+  el("progressLine").textContent = `${st.mastered} mastered · ${remaining} left in this set`;
+}
+
+/* ---------- Grading ---------- */
+function grade(known) {
+  if (!activeCard) return;
+  const id = activeCard.id;
+  const st = { ...stateOf(id) };
+
+  if (known) {
+    if (st.status === "learning") {
+      st.remaining -= 1;
+      if (st.remaining <= 0) st.status = "mastered";
+    } else {
+      // First correct recall: still show it two more times.
+      st.status = "learning";
+      st.remaining = 2;
+    }
+  } else {
+    // Rejected: keep showing actively until known.
+    st.status = "unknown";
+    st.remaining = 0;
+  }
+
+  progress[id] = st;
+  saveProgress();
+
+  // Re-queue unless mastered.
+  if (st.status !== "mastered") {
+    if (st.status === "unknown") {
+      // Bring it back soon, but not immediately.
+      const pos = Math.min(2, queue.length);
+      queue.splice(pos, 0, id);
+    } else {
+      // Learning: push toward the back so other cards interleave.
+      queue.push(id);
+    }
+  }
+
+  updateProgressLine();
+  nextCard();
+}
+
+function showDone() {
+  const st = setStats(currentSet);
+  el("doneText").textContent =
+    `You mastered all ${st.total} words in this set. Nice work!`;
+  showScreen("done");
+  renderHome();
+}
+
+/* ---------- Swipe handling ---------- */
+const card = el("card");
+let dragging = false, startX = 0, startY = 0, dx = 0, dy = 0;
+
+function resetCardTransform() {
+  card.style.transition = "transform .25s ease, opacity .25s ease";
+  card.style.transform = "translate(0,0) rotate(0deg)";
+  card.style.opacity = "1";
+  el("hintLeft").style.opacity = "0";
+  el("hintRight").style.opacity = "0";
+}
+
+function onDown(e) {
+  dragging = true;
+  const p = point(e);
+  startX = p.x; startY = p.y; dx = 0; dy = 0;
+  card.style.transition = "none";
+}
+function onMove(e) {
+  if (!dragging) return;
+  const p = point(e);
+  dx = p.x - startX;
+  dy = p.y - startY;
+  const rot = dx / 18;
+  card.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+  el("hintRight").style.opacity = dx > 40 ? Math.min(1, (dx - 40) / 80) : 0;
+  el("hintLeft").style.opacity = dx < -40 ? Math.min(1, (-dx - 40) / 80) : 0;
+}
+function onUp() {
+  if (!dragging) return;
+  dragging = false;
+  const threshold = 110;
+  if (dx > threshold) flyOut(true);
+  else if (dx < -threshold) flyOut(false);
+  else resetCardTransform();
+}
+
+function flyOut(known) {
+  const toX = known ? window.innerWidth : -window.innerWidth;
+  card.style.transition = "transform .3s ease, opacity .3s ease";
+  card.style.transform = `translate(${toX}px, ${dy}px) rotate(${known ? 24 : -24}deg)`;
+  card.style.opacity = "0";
+  setTimeout(() => grade(known), 220);
+}
+
+function point(e) {
+  if (e.touches && e.touches[0]) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  if (e.changedTouches && e.changedTouches[0]) return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+  return { x: e.clientX, y: e.clientY };
+}
+
+card.addEventListener("mousedown", onDown);
+window.addEventListener("mousemove", onMove);
+window.addEventListener("mouseup", onUp);
+card.addEventListener("touchstart", onDown, { passive: true });
+card.addEventListener("touchmove", onMove, { passive: true });
+card.addEventListener("touchend", onUp);
+
+/* ---------- Buttons / keyboard ---------- */
+el("dontKnowBtn").addEventListener("click", () => flyOut(false));
+el("knowBtn").addEventListener("click", () => flyOut(true));
+el("replayBtn").addEventListener("click", () => activeCard && speakEnglish(activeCard));
+el("speakDe").addEventListener("click", e => { e.stopPropagation(); activeCard && speakGerman(activeCard); });
+el("backBtn").addEventListener("click", () => { showScreen("home"); renderHome(); });
+el("doneBack").addEventListener("click", () => { showScreen("home"); renderHome(); });
+
+el("resetAll").addEventListener("click", () => {
+  if (confirm("Reset all progress for every set?")) {
+    progress = {};
+    saveProgress();
+    renderHome();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (el("study").classList.contains("hidden")) return;
+  if (e.key === "ArrowLeft") flyOut(false);
+  else if (e.key === "ArrowRight") flyOut(true);
+  else if (e.key === " ") { e.preventDefault(); activeCard && speakEnglish(activeCard); }
+});
+
+// Some browsers load voices asynchronously.
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {};
+}
+
+/* ---------- Boot ---------- */
+renderHome();
+showScreen("home");
+
+</script>
+</body>
+</html>
